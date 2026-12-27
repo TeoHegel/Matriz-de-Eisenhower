@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mi Día — Matriz de Eisenhower</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            canvas: {
+              light: '#F8F9FB',
+              dark: '#0F1117',
+            },
+            surface: {
+              light: '#FFFFFF',
+              dark: '#181B24',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animaciones suaves */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* Safe area para celulares con barra inferior */
+    .pb-safe {
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Checkbox personalizado */
+    .task-check {
+      transition: all 0.18s ease;
+    }
+  </style>
+</head>
+<body class="bg-canvas-light dark:bg-canvas-dark text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-100 dark:selection:bg-indigo-900">
+
+  <!-- Contenedor principal centrado (mobile-first) -->
+  <div class="max-w-2xl mx-auto min-h-screen flex flex-col relative">
+
+    <!-- Header superior -->
+    <header class="sticky top-0 z-30 bg-canvas-light/85 dark:bg-canvas-dark/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-indigo-500 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Icono grid 2x2 -->
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </div>
+          <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">Mi Día</h1>
+        </div>
+        <p id="currentDateText" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 capitalize"></p>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Botón "Cómo guardarlo en el celu" -->
+        <button
+          id="btnInstallInfo"
+          type="button"
+          class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-sm"
+          title="Cómo guardarlo en el celu"
+        >
+          <svg class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+          <span class="hidden sm:inline">En mi celu</span>
+        </button>
+
+        <!-- Botón Modo Claro / Oscuro -->
+        <button
+          id="btnThemeToggle"
+          type="button"
+          class="p-2 rounded-xl text-slate-600 dark:text-slate-300 bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-sm"
+          title="Cambiar tema"
+          aria-label="Cambiar tema claro u oscuro"
+        >
+          <!-- Sol (visible en dark) -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Luna (visible en light) -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido principal con espacio para la barra inferior -->
+    <main class="flex-1 px-4 pt-4 pb-safe">
+
+      <!-- ===================================== -->
+      <!-- VISTA 1: ANOTAR (BANDEJA DE ENTRADA)  -->
+      <!-- ===================================== -->
+      <section id="view-inbox" class="animate-fade-in space-y-5">
+        <div class="bg-surface-light dark:bg-surface-dark rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800">
+          <label for="taskInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
+            ¿Qué tenés pendiente hoy?
+          </label>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+            Anotá todo sin orden y después clasificá cada tarea en la matriz.
+          </p>
+          <form id="addTaskForm" class="flex gap-2">
+            <input
+              id="taskInput"
+              type="text"
+              placeholder="Ej: Responder mail al contador, comprar pan..."
+              autocomplete="off"
+              class="flex-1 min-w-0 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2.5 bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-95 shrink-0"
+            >
+              Agregar
+            </button>
+          </form>
+        </div>
+
+        <!-- Lista de tareas sin clasificar -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Por clasificar
+            </h2>
+            <span id="inboxCountBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              0
+            </span>
+          </div>
+
+          <div id="inboxList" class="space-y-2.5"></div>
+
+          <!-- Estado vacío de la bandeja -->
+          <div id="inboxEmpty" class="hidden bg-surface-light dark:bg-surface-dark border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto mb-3 flex items-center justify-center">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Bandeja despejada</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Agregá tus tareas arriba o pasá a la pestaña <span class="font-medium text-indigo-500">Matriz</span> para empezar.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- VISTA 2: MATRIZ DE EISENHOWER         -->
+      <!-- ===================================== -->
+      <section id="view-matrix" class="hidden animate-fade-in space-y-4">
+        <!-- Mini guía visual -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Tocá una tarea para tacharla o el menú <span class="font-semibold">•••</span> para moverla.
+          </p>
+          <span id="matrixSummaryChip" class="text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-full">
+            0/0 hechas
+          </span>
+        </div>
+
+        <!-- Grilla 1 columna en móvil pequeño, 2x2 en pantallas >= 640px -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Cuadrante 1: Hacer ahora -->
+          <div id="quadrant-do" class="rounded-2xl border border-rose-200/80 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/20 p-3.5 flex flex-col min-h-[160px]">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <h3 class="text-sm font-bold text-rose-900 dark:text-rose-200">Hacer ahora</h3>
+                </div>
+                <p class="text-[11px] font-medium text-rose-700/80 dark:text-rose-300/70 mt-0.5">Urgente e importante</p>
+              </div>
+              <span id="count-do" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-200">0</span>
+            </div>
+            <div id="list-do" class="space-y-2 flex-1"></div>
+          </div>
+
+          <!-- Cuadrante 2: Planificar -->
+          <div id="quadrant-schedule" class="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/50 bg-indigo-50/60 dark:bg-indigo-950/20 p-3.5 flex flex-col min-h-[160px]">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                  <h3 class="text-sm font-bold text-indigo-900 dark:text-indigo-200">Planificar</h3>
+                </div>
+                <p class="text-[11px] font-medium text-indigo-700/80 dark:text-indigo-300/70 mt-0.5">Importante, no urgente</p>
+              </div>
+              <span id="count-schedule" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200">0</span>
+            </div>
+            <div id="list-schedule" class="space-y-2 flex-1"></div>
+          </div>
+
+          <!-- Cuadrante 3: Delegar -->
+          <div id="quadrant-delegate" class="rounded-2xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/20 p-3.5 flex flex-col min-h-[160px]">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                  <h3 class="text-sm font-bold text-amber-900 dark:text-amber-200">Delegar</h3>
+                </div>
+                <p class="text-[11px] font-medium text-amber-700/80 dark:text-amber-300/70 mt-0.5">Urgente, no importante</p>
+              </div>
+              <span id="count-delegate" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-200">0</span>
+            </div>
+            <div id="list-delegate" class="space-y-2 flex-1"></div>
+          </div>
+
+          <!-- Cuadrante 4: Eliminar / Dejar -->
+          <div id="quadrant-delete" class="rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/70 dark:bg-slate-800/40 p-3.5 flex flex-col min-h-[160px]">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                  <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Eliminar / Dejar</h3>
+                </div>
+                <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Ni urgente ni importante</p>
+              </div>
+              <span id="count-delete" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">0</span>
+            </div>
+            <div id="list-delete" class="space-y-2 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- VISTA 3: CIERRE DEL DÍA (RESUMEN)     -->
+      <!-- ===================================== -->
+      <section id="view-review" class="hidden animate-fade-in space-y-5">
+        <!-- Tarjeta principal de progreso -->
+        <div class="bg-surface-light dark:bg-surface-dark rounded-2xl p-5 shadow-sm border border-slate-200/70 dark:border-slate-800">
+          <div class="flex items-end justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Resumen de hoy</h2>
+              <p id="reviewSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cargando progreso...</p>
+            </div>
+            <span id="reviewPercent" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">0%</span>
+          </div>
+
+          <!-- Barra de progreso -->
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="reviewProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+
+          <!-- Desglose por categorías clave -->
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <div class="rounded-xl bg-rose-50/70 dark:bg-rose-950/25 border border-rose-100 dark:border-rose-900/40 p-3">
+              <div class="text-[11px] font-semibold text-rose-700 dark:text-rose-300">Hacer ahora</div>
+              <div id="statDo" class="text-sm font-bold text-rose-900 dark:text-rose-100 mt-0.5">0 / 0</div>
+            </div>
+            <div class="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-100 dark:border-indigo-900/40 p-3">
+              <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">Planificar</div>
+              <div id="statSchedule" class="text-sm font-bold text-indigo-900 dark:text-indigo-100 mt-0.5">0 / 0</div>
+            </div>
+            <div class="rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-100 dark:border-amber-900/40 p-3">
+              <div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">Delegar</div>
+              <div id="statDelegate" class="text-sm font-bold text-amber-900 dark:text-amber-100 mt-0.5">0 / 0</div>
+            </div>
+            <div class="rounded-xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 p-3">
+              <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Eliminar / Dejar</div>
+              <div id="statDelete" class="text-sm font-bold text-slate-800 dark:text-slate-200 mt-0.5">0 / 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de cierre del día -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button
+            id="btnRollOver"
+            type="button"
+            class="flex-1 px-4 py-3 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            Pasar pendientes a mañana
+          </button>
+          <button
+            id="btnResetDay"
+            type="button"
+            class="px-4 py-3 rounded-xl bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 dark:hover:text-rose-400 text-slate-700 dark:text-slate-300 text-sm font-semibold transition active:scale-[0.98]"
+          >
+            Empezar día de cero
+          </button>
+        </div>
+
+        <!-- Listas separadas: Pendientes y Completadas -->
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1 mb-2">
+              Pendientes (<span id="reviewPendingCount">0</span>)
+            </h3>
+            <div id="reviewPendingList" class="space-y-2"></div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1 mb-2">
+              Completadas (<span id="reviewCompletedCount">0</span>)
+            </h3>
+            <div id="reviewCompletedList" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Navegación inferior fija (estilo app móvil) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 bottom-nav-safe">
+      <div class="max-w-2xl mx-auto grid grid-cols-3 h-16 px-2">
+        <button
+          type="button"
+          data-tab="inbox"
+          class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl text-indigo-600 dark:text-indigo-400 font-semibold transition"
+        >
+          <div class="relative">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span id="navBadgeInbox" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[11px]">Anotar</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="matrix"
+          class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium transition"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span class="text-[11px]">Matriz</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="review"
+          class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium transition"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <span class="text-[11px]">Cierre</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: Mover tarea de cuadrante -->
+  <div id="moveModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white dark:bg-surface-dark w-full max-w-sm rounded-2xl p-4 shadow-xl border border-slate-200 dark:border-slate-700 animate-fade-in">
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Mover tarea</h3>
+      <p id="moveModalTaskText" class="text-xs text-slate-500 dark:text-slate-400 mb-3 truncate"></p>
+      <div class="grid grid-cols-1 gap-2">
+        <button data-move-to="do" class="move-option text-left px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/50 transition">
+          🔴 Hacer ahora <span class="font-normal opacity-75">(Urgente e importante)</span>
+        </button>
+        <button data-move-to="schedule" class="move-option text-left px-3 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+          🔵 Planificar <span class="font-normal opacity-75">(Importante, no urgente)</span>
+        </button>
+        <button data-move-to="delegate" class="move-option text-left px-3 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+          🟠 Delegar <span class="font-normal opacity-75">(Urgente, no importante)</span>
+        </button>
+        <button data-move-to="delete" class="move-option text-left px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          ⚪ Eliminar / Dejar <span class="font-normal opacity-75">(Ni urgente ni importante)</span>
+        </button>
+        <button data-move-to="inbox" class="move-option text-left px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+          ↩ Devolver a la Bandeja
+        </button>
+      </div>
+      <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <button id="btnDeleteFromModal" type="button" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline px-2 py-1">
+          Borrar tarea
+        </button>
+        <button id="btnCloseMoveModal" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-3 py-1.5 rounded-lg">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Cómo guardarlo en el celular -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white dark:bg-surface-dark w-full max-w-sm rounded-2xl p-5 shadow-xl border border-slate-200 dark:border-slate-700 animate-fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Usarlo como app privada</h3>
+        <button id="btnCloseInstallModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+        Tus tareas se guardan <strong>solo en tu dispositivo</strong> de forma automática y privada. Podés poner un ícono directo en tu celular así:
+      </p>
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="font-bold text-slate-800 dark:text-slate-100 mb-1">En Android (Chrome)</div>
+          <p class="text-slate-600 dark:text-slate-300">Tocá los 3 puntos <strong>⋮</strong> arriba a la derecha y elegí <strong>"Agregar a la pantalla principal"</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="font-bold text-slate-800 dark:text-slate-100 mb-1">En iPhone (Safari)</div>
+          <p class="text-slate-600 dark:text-slate-300">Tocá el botón <strong>Compartir</strong> abajo y elegí <strong>"Agregar a inicio"</strong>.</p>
+        </div>
+      </div>
+      <button id="btnOkInstallModal" class="w-full mt-4 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-semibold">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN GENÉRICO (sin alert/confirm nativo) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white dark:bg-surface-dark w-full max-w-xs rounded-2xl p-5 shadow-xl border border-slate-200 dark:border-slate-700 animate-fade-in">
+      <h3 id="confirmTitle" class="text-sm font-bold text-slate-900 dark:text-white mb-1.5">¿Confirmar?</h3>
+      <p id="confirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed"></p>
+      <div class="flex gap-2 justify-end">
+        <button id="btnConfirmCancel" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Cancelar
+        </button>
+        <button id="btnConfirmOk" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
+          Sí, continuar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificación discreto -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg transition-all"></div>
+
+  <script>
+    // =============================================
+    // ESTADO Y CONFIGURACIÓN
+    // =============================================
+    const STORAGE_KEY = 'eisenhower_mi_dia_v1';
+    const THEME_KEY = 'eisenhower_mi_dia_theme';
+
+    let tasks = [];
+    let currentTab = 'inbox';
+    let selectedTaskIdForMove = null;
+    let confirmCallback = null;
+
+    const QUADRANT_META = {
+      do: { label: 'Hacer ahora', dot: 'bg-rose-500', badge: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
+      schedule: { label: 'Planificar', dot: 'bg-indigo-500', badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' },
+      delegate: { label: 'Delegar', dot: 'bg-amber-500', badge: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+      delete: { label: 'Eliminar / Dejar', dot: 'bg-slate-400', badge: 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300' },
+      inbox: { label: 'Bandeja', dot: 'bg-slate-300', badge: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' }
+    };
+
+    // Cargar datos desde localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          tasks = JSON.parse(raw);
+        }
+      } catch (e) {
+        tasks = [];
+      }
+    }
+
+    // Guardar datos en localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (e) {
+        console.error('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    // Tema claro / oscuro
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    // Fecha actual en español
+    function renderDate() {
+      const now = new Date();
+      const formatted = now.toLocaleDateString('es-AR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      });
+      document.getElementById('currentDateText').textContent = formatted;
+    }
+
+    // Toast temporal
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    // Confirmación custom (sin window.confirm)
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    // Escapar HTML para evitar inyección
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // =============================================
+    // ACCIONES DE TAREAS
+    // =============================================
+    function addTask(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      tasks.unshift({
+        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        text: clean,
+        quadrant: 'inbox',
+        completed: false,
+        createdAt: Date.now()
+      });
+      saveState();
+      renderAll();
+    }
+
+    function moveTask(id, targetQuadrant) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      task.quadrant = targetQuadrant;
+      saveState();
+      renderAll();
+      if (targetQuadrant !== 'inbox') {
+        showToast(`Enviada a "${QUADRANT_META[targetQuadrant].label}"`);
+      } else {
+        showToast('Devuelta a la Bandeja');
+      }
+    }
+
+    function toggleTaskCompleted(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      task.completed = !task.completed;
+      saveState();
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast('Tarea borrada');
+    }
+
+    function editTaskText(id, newText) {
+      const clean = newText.trim();
+      const task = tasks.find(t => t.id === id);
+      if (!task || !clean) return;
+      task.text = clean;
+      saveState();
+      renderAll();
+    }
+
+    // =============================================
+    // RENDERIZADO DE LAS 3 VISTAS
+    // =============================================
+    function renderAll() {
+      renderInbox();
+      renderMatrix();
+      renderReview();
+      updateNavBadges();
+    }
+
+    function updateNavBadges() {
+      const inboxCount = tasks.filter(t => t.quadrant === 'inbox').length;
+      const badge = document.getElementById('navBadgeInbox');
+      if (inboxCount > 0) {
+        badge.textContent = inboxCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // VISTA 1: BANDEJA
+    function renderInbox() {
+      const inboxTasks = tasks.filter(t => t.quadrant === 'inbox');
+      const list = document.getElementById('inboxList');
+      const empty = document.getElementById('inboxEmpty');
+      document.getElementById('inboxCountBadge').textContent = inboxTasks.length;
+
+      if (inboxTasks.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      list.innerHTML = inboxTasks.map(task => `
+        <div class="bg-surface-light dark:bg-surface-dark rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3 animate-fade-in">
+          <div class="flex items-start justify-between gap-2">
+            <span
+              class="text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug flex-1 break-words"
+              data-task-text-id="${task.id}"
+            >${escapeHtml(task.text)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onclick="startInlineEdit('${task.id}')"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                title="Editar tarea"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                onclick="deleteTask('${task.id}')"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+                title="Borrar tarea"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 botones rápidos para clasificar -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button
+              type="button"
+              onclick="moveTask('${task.id}', 'do')"
+              class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-900/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition active:scale-95"
+            >
+              ● Hacer ahora
+            </button>
+            <button
+              type="button"
+              onclick="moveTask('${task.id}', 'schedule')"
+              class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-900/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition active:scale-95"
+            >
+              ● Planificar
+            </button>
+            <button
+              type="button"
+              onclick="moveTask('${task.id}', 'delegate')"
+              class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition active:scale-95"
+            >
+              ● Delegar
+            </button>
+            <button
+              type="button"
+              onclick="moveTask('${task.id}', 'delete')"
+              class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95"
+            >
+              ● Dejar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Edición inline simple en Bandeja
+    window.startInlineEdit = function(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      const span = document.querySelector(`[data-task-text-id="${id}"]`);
+      if (!span) return;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = task.text;
+      input.className = 'w-full bg-slate-50 dark:bg-slate-900 border border-indigo-400 rounded-lg px-2 py-1 text-sm text-slate-800 dark:text-slate-100 focus:outline-none';
+
+      const save = () => {
+        if (input.value.trim()) {
+          editTaskText(id, input.value);
+        } else {
+          renderInbox();
+        }
+      };
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') save();
+        if (e.key === 'Escape') renderInbox();
+      });
+      input.addEventListener('blur', save);
+
+      span.replaceWith(input);
+      input.focus();
+      input.select();
+    };
+
+    // VISTA 2: MATRIZ
+    function renderMatrix() {
+      const quadrants = ['do', 'schedule', 'delegate', 'delete'];
+      let totalMatrix = 0;
+      let doneMatrix = 0;
+
+      quadrants.forEach(q => {
+        const qTasks = tasks
+          .filter(t => t.quadrant === q)
+          .sort((a, b) => Number(a.completed) - Number(b.completed));
+
+        const qDone = qTasks.filter(t => t.completed).length;
+        totalMatrix += qTasks.length;
+        doneMatrix += qDone;
+
+        document.getElementById(`count-${q}`).textContent =
+          qTasks.length === 0 ? '0' : `${qDone}/${qTasks.length}`;
+
+        const listEl = document.getElementById(`list-${q}`);
+        if (qTasks.length === 0) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-400 dark:text-slate-500 italic py-4 text-center">Sin tareas aquí</p>`;
+          return;
+        }
+
+        listEl.innerHTML = qTasks.map(task => `
+          <div class="group flex items-start gap-2.5 bg-white/90 dark:bg-surface-dark/90 rounded-xl p-2.5 border border-white/60 dark:border-slate-800 shadow-xs transition">
+            <button
+              type="button"
+              onclick="toggleTaskCompleted('${task.id}')"
+              class="task-check mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                task.completed
+                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                  : 'border-slate-300 dark:border-slate-600 hover:border-indigo-400 bg-white dark:bg-slate-900'
+              }"
+              aria-label="Marcar como completada"
+            >
+              ${task.completed ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+            </button>
+            <span
+              onclick="toggleTaskCompleted('${task.id}')"
+              class="flex-1 text-xs font-medium leading-snug cursor-pointer select-none break-words ${
+                task.completed
+                  ? 'line-through text-slate-400 dark:text-slate-500'
+                  : 'text-slate-800 dark:text-slate-100'
+              }"
+            >${escapeHtml(task.text)}</span>
+            <button
+              type="button"
+              onclick="openMoveModal('${task.id}')"
+              class="p-1 -mr-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 transition"
+              title="Mover o borrar"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="5" cy="12" r="1.8"></circle>
+                <circle cx="12" cy="12" r="1.8"></circle>
+                <circle cx="19" cy="12" r="1.8"></circle>
+              </svg>
+            </button>
+          </div>
+        `).join('');
+      });
+
+      document.getElementById('matrixSummaryChip').textContent = `${doneMatrix}/${totalMatrix} hechas`;
+    }
+
+    // VISTA 3: CIERRE DEL DÍA
+    function renderReview() {
+      const classified = tasks.filter(t => t.quadrant !== 'inbox');
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed);
+      const pending = tasks.filter(t => !t.completed);
+      const pct = total === 0 ? 0 : Math.round((completed.length / total) * 100);
+
+      document.getElementById('reviewPercent').textContent = `${pct}%`;
+      document.getElementById('reviewProgressBar').style.width = `${pct}%`;
+      document.getElementById('reviewSubtitle').textContent =
+        total === 0
+          ? 'Todavía no cargaste tareas hoy.'
+          : `${completed.length} de ${total} tareas completadas.`;
+
+      // Desglose por cuadrante
+      ['do', 'schedule', 'delegate', 'delete'].forEach(q => {
+        const qTasks = classified.filter(t => t.quadrant === q);
+        const qDone = qTasks.filter(t => t.completed).length;
+        const elId = 'stat' + q.charAt(0).toUpperCase() + q.slice(1);
+        document.getElementById(elId).textContent = `${qDone} / ${qTasks.length}`;
+      });
+
+      document.getElementById('reviewPendingCount').textContent = pending.length;
+      document.getElementById('reviewCompletedCount').textContent = completed.length;
+
+      const renderItem = (task, isDone) => {
+        const meta = QUADRANT_META[task.quadrant] || QUADRANT_META.inbox;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-surface-light dark:bg-surface-dark rounded-xl px-3.5 py-2.5 border border-slate-200/70 dark:border-slate-800">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onclick="toggleTaskCompleted('${task.id}')"
+                class="w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                  isDone
+                    ? 'bg-emerald-500 border-emerald-500 text-white'
+                    : 'border-slate-300 dark:border-slate-600'
+                }"
+              >
+                ${isDone ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+              </button>
+              <span class="text-xs font-medium truncate ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(task.text)}</span>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${meta.badge}">${meta.label}</span>
+          </div>
+        `;
+      };
+
+      document.getElementById('reviewPendingList').innerHTML =
+        pending.length === 0
+          ? `<p class="text-xs text-slate-400 dark:text-slate-500 italic px-1 py-2">¡No te quedó nada pendiente!</p>`
+          : pending.map(t => renderItem(t, false)).join('');
+
+      document.getElementById('reviewCompletedList').innerHTML =
+        completed.length === 0
+          ? `<p class="text-xs text-slate-400 dark:text-slate-500 italic px-1 py-2">Todavía no tachaste tareas.</p>`
+          : completed.map(t => renderItem(t, true)).join('');
+    }
+
+    // =============================================
+    // NAVEGACIÓN Y MODALES
+    // =============================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['inbox', 'matrix', 'review'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-indigo-600', isActive);
+        btn.classList.toggle('dark:text-indigo-400', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+        btn.classList.toggle('dark:text-slate-400', !isActive);
+        btn.classList.toggle('font-medium', !isActive);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.openMoveModal = function(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      selectedTaskIdForMove = id;
+      document.getElementById('moveModalTaskText').textContent = task.text;
+      document.getElementById('moveModal').classList.remove('hidden');
+    };
+
+    function closeMoveModal() {
+      selectedTaskIdForMove = null;
+      document.getElementById('moveModal').classList.add('hidden');
+    }
+
+    // =============================================
+    // INICIALIZACIÓN
+    // =============================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderDate();
+      loadState();
+      renderAll();
+
+      // Formulario agregar tarea
+      document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('taskInput');
+        if (input.value.trim()) {
+          addTask(input.value);
+          input.value = '';
+          input.focus();
+        }
+      });
+
+      // Navegación inferior
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Toggle tema
+      document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+
+      // Modal mover tarea
+      document.querySelectorAll('.move-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (selectedTaskIdForMove) {
+            moveTask(selectedTaskIdForMove, btn.dataset.moveTo);
+          }
+          closeMoveModal();
+        });
+      });
+
+      document.getElementById('btnDeleteFromModal').addEventListener('click', () => {
+        if (selectedTaskIdForMove) {
+          deleteTask(selectedTaskIdForMove);
+        }
+        closeMoveModal();
+      });
+
+      document.getElementById('btnCloseMoveModal').addEventListener('click', closeMoveModal);
+      document.getElementById('moveModal').addEventListener('click', (e) => {
+        if (e.target.id === 'moveModal') closeMoveModal();
+      });
+
+      // Modal "En mi celu"
+      const installModal = document.getElementById('installModal');
+      document.getElementById('btnInstallInfo').addEventListener('click', () => installModal.classList.remove('hidden'));
+      document.getElementById('btnCloseInstallModal').addEventListener('click', () => installModal.classList.add('hidden'));
+      document.getElementById('btnOkInstallModal').addEventListener('click', () => installModal.classList.add('hidden'));
+      installModal.addEventListener('click', (e) => {
+        if (e.target.id === 'installModal') installModal.classList.add('hidden');
+      });
+
+      // Modal confirmación
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirm();
+      });
+      document.getElementById('confirmModal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirmModal') closeConfirm();
+      });
+
+      // Botón: Pasar pendientes a mañana
+      document.getElementById('btnRollOver').addEventListener('click', () => {
+        const pendingCount = tasks.filter(t => !t.completed).length;
+        if (pendingCount === 0 && tasks.length === 0) {
+          showToast('No hay tareas para pasar');
+          return;
+        }
+        openConfirm(
+          'Pasar pendientes a mañana',
+          'Se borrarán las tareas completadas y las pendientes volverán a la Bandeja para que las clasifiques mañana.',
+          () => {
+            tasks = tasks
+              .filter(t => !t.completed)
+              .map(t => ({ ...t, quadrant: 'inbox' }));
+            saveState();
+            renderAll();
+            switchTab('inbox');
+            showToast('¡Listo para mañana!');
+          }
+        );
+      });
+
+      // Botón: Empezar día de cero
+      document.getElementById('btnResetDay').addEventListener('click', () => {
+        if (tasks.length === 0) {
+          showToast('Ya está vacío');
+          return;
+        }
+        openConfirm(
+          'Empezar día de cero',
+          'Esto borrará todas las tareas (pendientes y completadas). ¿Estás seguro?',
+          () => {
+            tasks = [];
+            saveState();
+            renderAll();
+            switchTab('inbox');
+            showToast('Día reiniciado');
+          }
+        );
+      });
+    });
+  </script>
+</body>
+</html>
