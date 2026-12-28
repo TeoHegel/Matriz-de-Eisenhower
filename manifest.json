@@ -1,10 +1,10 @@
 {
-  "name": "Mi Día - Matriz de Eisenhower",
-  "short_name": "Mi Día",
+  "name": "Polaris",
+  "short_name": "Polaris",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1f2937",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "icons": [
     {
       "src": "icon.png",
