@@ -78,9 +78,92 @@
     .task-check {
       transition: all 0.18s ease;
     }
+ #hub-screen {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+.hub-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.hub-header img {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  margin-bottom: 10px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+}
+.hub-grid {
+  display: grid;
+  gap: 14px;
+}
+.hub-card {
+  background: var(--card, #ffffff);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hub-card:active { transform: scale(0.98); }
+.hub-card.disabled { opacity: 0.55; cursor: default; }
+.hub-badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  margin-left: auto;
+}
+.back-to-hub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px 12px;
+  padding: 6px 12px;
+  border-radius: 10px; 
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
   </style>
 </head>
 <body class="bg-canvas-light dark:bg-canvas-dark text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-100 dark:selection:bg-indigo-900">
+  <section id="hub-screen">
+  <div class="hub-header">
+    <img src="icon.png" alt="Polaris">
+    <h1 style="margin:0; font-size:24px;">Polaris</h1>
+    <p style="margin:6px 0 0; opacity:0.75; font-size:14px;">Tu guía diaria de hábitos y enfoque</p>
+  </div>
+  <div class="hub-grid">
+    <button class="hub-card" onclick="openTool('matrix')">
+      <span style="font-size:26px;">🧭</span>
+      <div>
+        <div style="font-weight:700; font-size:16px;">Matriz de Eisenhower</div>
+        <div style="font-size:13px; opacity:0.75;">Anotá, clasificá por urgencia e importancia y cerrá tu día</div>
+      </div>
+    </button>
+    <div class="hub-card disabled">
+      <span style="font-size:26px;">⏱️</span>
+      <div>
+        <div style="font-weight:700; font-size:16px;">Próximamente</div>
+        <div style="font-size:13px; opacity:0.75;">Pomodoro, hábitos y nuevas herramientas</div>
+      </div>
+      <span class="hub-badge">Pronto</span>
+    </div>
+  </div>
+</section>
+
+<div id="matrix-wrapper" style="display:none;">
+  <button class="back-to-hub" onclick="openTool('hub')">← Inicio</button>
+
 
   <!-- Contenedor principal centrado (mobile-first) -->
   <div class="max-w-2xl mx-auto min-h-screen flex flex-col relative">
@@ -488,6 +571,7 @@
 
   <!-- Toast de notificación discreto -->
   <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg transition-all"></div>
+</div>
 
   <script>
     // =============================================
@@ -1044,6 +1128,20 @@
         );
       });
     });
+    function openTool(tool) {
+  const hub = document.getElementById('hub-screen');
+  const matrix = document.getElementById('matrix-wrapper');
+  if (tool === 'matrix') {
+    hub.style.display = 'none';
+    matrix.style.display = 'block';
+    window.scrollTo(0, 0);
+  } else {
+    matrix.style.display = 'none';
+    hub.style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+}
+
   </script>
 </body>
 </html>
